@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Compressor</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial;
+}
+
+body{
+    background:#0f172a;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    padding:20px;
+}
+
+.container{
+    width:650px;
+    background:#1e293b;
+    padding:25px;
+    border-radius:20px;
+    color:white;
+    text-align:center;
+    box-shadow:0 0 20px rgba(0,0,0,0.4);
+}
+
+input{
+    width:100%;
+    padding:14px;
+    margin-top:15px;
+    border:none;
+    border-radius:12px;
+    background:#334155;
+    color:white;
+}
+
+button{
+    width:100%;
+    padding:15px;
+    margin-top:15px;
+    border:none;
+    border-radius:12px;
+    background:#22c55e;
+    color:white;
+    font-size:17px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.preview{
+    margin-top:20px;
+}
+
+img{
+    max-width:100%;
+    border-radius:12px;
+    margin-top:15px;
+}
+
+.info{
+    margin-top:10px;
+    background:#334155;
+    padding:15px;
+    border-radius:12px;
+    line-height:1.8;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Image Compressor</h2>
+
+    <input type="file"
+    id="imageInput"
+    accept="image/*">
+
+    <button onclick="compressImage()">
+        Compress Image
+    </button>
+
+    <div class="preview" id="preview"></div>
+
+</div>
+
+<script>
+
+function compressImage(){
+
+    let file =
+    document.getElementById("imageInput").files[0];
+
+    let preview =
+    document.getElementById("preview");
+
+    if(!file){
+
+        preview.innerHTML =
+        "Rasm tanlang ❌";
+
+        return;
+    }
+
+    let reader =
+    new FileReader();
+
+    reader.onload = function(e){
+
+        let img =
+        new Image();
+
+        img.src = e.target.result;
+
+        img.onload = function(){
+
+            let canvas =
+            document.createElement("canvas");
+
+            let ctx =
+            canvas.getContext("2d");
+
+            canvas.width = img.width * 0.5;
+            canvas.height = img.height * 0.5;
+
+            ctx.drawImage(
+                img,
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+
+            let compressed =
+            canvas.toDataURL("image/jpeg",0.5);
+
+            preview.innerHTML = `
+            
+                <img src="${compressed}">
+
+                <div class="info">
+
+                    Original Size:
+                    ${(file.size / 1024).toFixed(1)} KB
+                    <br>
+
+                    Compressed:
+                    ~${(file.size / 2048).toFixed(1)} KB
+
+                </div>
+
+                <a href="${compressed}"
+                download="compressed.jpg">
+
+                    <button>
+                        Download Image
+                    </button>
+
+                </a>
+
+            `;
+        };
+    };
+
+    reader.readAsDataURL(file);
+}
+
+</script>
+
+</body>
+</html>
